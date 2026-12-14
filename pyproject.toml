@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mrviewer"
+version = "1.2.0"
+description = "Prohlížeč DICOM snímků magnetické rezonance (GE a další)"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+dependencies = ["PyQt6", "pydicom", "numpy", "nibabel", "pillow"]
+
+[project.optional-dependencies]
+compressed = ["pylibjpeg", "pylibjpeg-libjpeg", "pylibjpeg-openjpeg"]
+
+[project.scripts]
+mrviewer = "mrviewer.app:main"
+
+[tool.setuptools.packages.find]
+include = ["mrviewer*"]
+
+[tool.setuptools.package-data]
+mrviewer = ["resources/*"]

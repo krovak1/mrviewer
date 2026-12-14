@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=MR Viewer
+GenericName=DICOM prohlížeč
+Comment=Univerzální prohlížeč lékařských snímků (DICOM, NIfTI, NRRD...)
+Comment[en]=MRI DICOM image viewer
+Exec=mrviewer %F
+Icon=mrviewer
+Terminal=false
+Categories=Graphics;Viewer;MedicalSoftware;Qt;
+MimeType=application/dicom;image/png;image/jpeg;image/tiff;
+StartupWMClass=mrviewer
