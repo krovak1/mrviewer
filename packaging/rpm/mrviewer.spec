@@ -1,5 +1,5 @@
 Name:           mrviewer
-Version:        1.2.0
+Version:        1.3.0
 Release:        1%{?dist}
 Summary:        Prohlizec DICOM snimku magneticke rezonance
 License:        MIT
@@ -44,6 +44,9 @@ install -Dm644 mrviewer/resources/icon.svg %{buildroot}%{_datadir}/icons/hicolor
 %{_datadir}/icons/hicolor/*/apps/mrviewer.*
 
 %changelog
+* Mon Dec 14 2026 Marek Chromy <marek@example.com> - 1.3.0-1
+- Motivy Tmavy, Sedy a Musle (jako ostatni aplikace)
+
 * Mon Dec 14 2026 Marek Chromy <marek@example.com> - 1.2.0-1
 - Podpora NIfTI, NRRD, MetaImage, Analyze, MGH, PAR/REC, PNG/JPEG/TIFF, roviny MPR, rezim pro laiky
 

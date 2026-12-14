@@ -35,7 +35,7 @@ Při spuštění ze zdrojů nebo z `.deb` si aplikace sama stáhne chybějící 
 ## Režimy
 - **Lékař** (výchozí): TR/TE, tloušťka řezu, WC/WW, zoom, ID pacienta.
 - **Laik** (Ctrl+M): srozumitelný popis vyšetření (např. "Magnetická rezonance"), datum, číslo řezu a nápověda k ovládání.
-- Světlý / tmavý / systémový motiv (Ctrl+L).
+- Motivy **Tmavý** (výchozí), **Šedý** a **Mušle** (Ctrl+L přepíná).
 
 ## Balíčky
 - **DEB**: `./packaging/deb/build_deb.sh` -> `dist/mrviewer_VERZE_all.deb`

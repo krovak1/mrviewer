@@ -22,7 +22,7 @@ from PyQt6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QDialo
                              QMainWindow, QMessageBox, QProgressDialog, QSlider, QTreeWidget,
                              QTreeWidgetItem, QVBoxLayout, QWidget, QToolBar)
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 APP_ID = "mrviewer"
 APP_NAME = "MR Viewer"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -31,6 +31,11 @@ try:
     from . import formats
 except ImportError:  # spuštění jako skript
     import formats
+
+try:
+    from .vzhled import DEFAULT_THEME, THEME_ORDER, THEMES, stylesheet
+except ImportError:  # spuštění jako skript
+    from vzhled import DEFAULT_THEME, THEME_ORDER, THEMES, stylesheet
 
 MODALITIES = {
     "MR": "Magnetická rezonance (MR)", "CT": "Výpočetní tomografie (CT)",
@@ -236,7 +241,7 @@ class Viewer(QMainWindow):
     def __init__(self):
         super().__init__()
         self.settings = QSettings("MRViewer", "MRViewer")
-        self.theme_mode = self.settings.value("theme", "system")
+        self.theme_mode = saved_theme(self.settings)
         self.theme_actions = {}
         self.setWindowTitle(APP_NAME)
         self.resize(1280, 860)
@@ -321,14 +326,14 @@ class Viewer(QMainWindow):
         tm = v.addMenu("Motiv")
         grp = QActionGroup(self)
         grp.setExclusive(True)
-        for label, key in (("Podle systému", "system"), ("Světlý", "light"), ("Tmavý", "dark")):
+        for label, key in [(THEMES[k]["label"], k) for k in THEME_ORDER]:
             ta = QAction(label, self, checkable=True)
             ta.setChecked(self.theme_mode == key)
             ta.triggered.connect(lambda _=False, k=key: self.set_theme(k))
             grp.addAction(ta)
             tm.addAction(ta)
             self.theme_actions[key] = ta
-        a_theme = self.act("Přepnout světlý/tmavý", self.toggle_theme, "Ctrl+L")
+        a_theme = self.act("Další motiv (Tmavý / Šedý / Mušle)", self.toggle_theme, "Ctrl+L")
         a_dock = self.dock.toggleViewAction()
         a_dock.setText("Panel sérií")
         self.a_inv = a_inv
@@ -682,7 +687,8 @@ class Viewer(QMainWindow):
         self.view.viewport().update()
 
     def toggle_theme(self):
-        self.set_theme("light" if CURRENT["name"] == "dark" else "dark")
+        nxt = THEME_ORDER[(THEME_ORDER.index(CURRENT["name"]) + 1) % len(THEME_ORDER)]
+        self.set_theme(nxt)
 
     def bring_front(self):
         self.showNormal() if self.isMinimized() else self.show()
@@ -872,7 +878,7 @@ class Viewer(QMainWindow):
             "Dvojklik / F: přizpůsobit oknu     1: 100 %\n"
             "R: reset okna     2/3/4: presety okna     I: invertovat\n"
             "H: informace přes obraz     Ctrl+H: skrýt jméno\n"
-            "Ctrl+1/2/3: axiální/koronální/sagitální rovina (3D objemy)\nCtrl+M: zjednodušený režim pro laiky     Ctrl+L: světlý/tmavý motiv\nCtrl+T: hlavičky a DICOM tagy     Ctrl+S: PNG     Ctrl+P: PDF     F11: celá obrazovka"))
+            "Ctrl+1/2/3: axiální/koronální/sagitální rovina (3D objemy)\nCtrl+M: zjednodušený režim pro laiky     Ctrl+L: další motiv (Tmavý/Šedý/Mušle)\nCtrl+T: hlavičky a DICOM tagy     Ctrl+S: PNG     Ctrl+P: PDF     F11: celá obrazovka"))
 
     def show_about(self):
         QMessageBox.about(self, f"O programu {APP_NAME}", (
@@ -883,78 +889,27 @@ class Viewer(QMainWindow):
             "<p>Python, PyQt6, pydicom, numpy. Licence MIT.</p>"))
 
 
-THEMES = {
-    "dark": {"bg": "#12141a", "base": "#171a23", "card": "#1b1f2a", "btn": "#232838",
-             "hover": "#2b3250", "border": "#2f3650", "text": "#e6e9ef", "muted": "#8791ad",
-             "accent": "#4f8cff", "view": "#07080b"},
-    "light": {"bg": "#f4f6fa", "base": "#ffffff", "card": "#ffffff", "btn": "#e9edf5",
-              "hover": "#dde4f2", "border": "#d3d9e6", "text": "#1b2030", "muted": "#667089",
-              "accent": "#2f6fe4", "view": "#e9ecf2"},
-}
-CURRENT = dict(THEMES["dark"], name="dark")
-
-STYLE = """
-QMainWindow, QDialog { background: @bg@; }
-QToolBar { background: @bg@; border: 0; border-bottom: 1px solid @border@; spacing: 4px; padding: 5px; }
-QToolButton { padding: 6px 12px; border-radius: 8px; color: @text@; }
-QToolButton:hover { background: @hover@; }
-QToolButton:pressed, QToolButton:checked { background: @border@; }
-QMenuBar { background: @bg@; color: @text@; }
-QMenuBar::item { padding: 5px 10px; border-radius: 6px; background: transparent; }
-QMenuBar::item:selected { background: @hover@; }
-QMenu { background: @card@; border: 1px solid @border@; padding: 6px; }
-QMenu::item { padding: 6px 26px 6px 16px; border-radius: 6px; }
-QMenu::item:selected { background: @accent@; color: white; }
-QMenu::separator { height: 1px; background: @border@; margin: 5px 8px; }
-QDockWidget::title { background: @bg@; padding: 9px 12px; font-weight: 600; color: @muted@;
-                     border-bottom: 1px solid @border@; }
-QListWidget { background: @bg@; border: 0; outline: 0; }
-QListWidget::item { padding: 9px 10px; margin: 2px 6px; border-radius: 8px; }
-QListWidget::item:hover { background: @hover@; }
-QListWidget::item:selected { background: @accent@; color: white; }
-QPushButton { background: @btn@; border: 1px solid @border@; border-radius: 8px; padding: 7px 18px; }
-QPushButton:hover { background: @hover@; }
-QPushButton:default { background: @accent@; border: none; color: white; font-weight: 600; }
-QLineEdit { background: @base@; border: 1px solid @border@; border-radius: 8px; padding: 7px 10px; }
-QLineEdit:focus { border-color: @accent@; }
-QTreeWidget { background: @base@; border: 1px solid @border@; border-radius: 8px;
-              alternate-background-color: @bg@; }
-QHeaderView::section { background: @btn@; border: 0; padding: 7px 8px; color: @muted@; font-weight: 600; }
-QSlider { background: @bg@; min-height: 22px; }
-QSlider::groove:horizontal { height: 4px; background: @border@; border-radius: 2px; margin: 0 12px; }
-QSlider::sub-page:horizontal { background: @accent@; border-radius: 2px; margin: 0 12px; }
-QSlider::handle:horizontal { background: @accent@; width: 16px; height: 16px; margin: -6px -2px; border-radius: 8px; }
-QStatusBar { background: @bg@; color: @muted@; border-top: 1px solid @border@; }
-QProgressBar { background: @btn@; border: none; border-radius: 3px; text-align: center; }
-QProgressBar::chunk { background: @accent@; border-radius: 3px; }
-QToolTip { background: @card@; color: @text@; border: 1px solid @border@; padding: 4px; }
-QScrollBar:vertical { background: transparent; width: 12px; margin: 0; }
-QScrollBar::handle:vertical { background: @border@; border-radius: 5px; min-height: 30px; margin: 2px; }
-QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
-QScrollBar:horizontal { background: transparent; height: 12px; margin: 0; }
-QScrollBar::handle:horizontal { background: @border@; border-radius: 5px; min-width: 30px; margin: 2px; }
-QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width: 0; }
-"""
+CURRENT = dict(THEMES[DEFAULT_THEME])
 
 
-def system_is_dark(app):
-    try:
-        return app.styleHints().colorScheme() == Qt.ColorScheme.Dark
-    except Exception:
-        return app.palette().color(QPalette.ColorRole.Window).lightness() < 128
+def saved_theme(settings):
+    mode = settings.value("theme", DEFAULT_THEME)
+    if mode in THEMES:
+        return mode
+    return "mussel" if mode == "light" else DEFAULT_THEME  # starší hodnoty "system"/"light"
 
 
 def apply_theme(app, mode):
-    key = mode if mode in THEMES else ("dark" if system_is_dark(app) else "light")
+    key = mode if mode in THEMES else DEFAULT_THEME
     t = THEMES[key]
     CURRENT.clear()
-    CURRENT.update(t, name=key)
+    CURRENT.update(t)
     app.setStyle("Fusion")
     c, R = QColor, QPalette.ColorRole
     pal = QPalette()
-    for role, col in ((R.Window, t["bg"]), (R.WindowText, t["text"]), (R.Base, t["base"]),
-                      (R.AlternateBase, t["card"]), (R.Text, t["text"]), (R.Button, t["btn"]),
-                      (R.ButtonText, t["text"]), (R.ToolTipBase, t["card"]),
+    for role, col in ((R.Window, t["bg"]), (R.WindowText, t["text"]), (R.Base, t["surface"]),
+                      (R.AlternateBase, t["rowalt"]), (R.Text, t["text"]), (R.Button, t["surface2"]),
+                      (R.ButtonText, t["text"]), (R.ToolTipBase, t["surface2"]),
                       (R.ToolTipText, t["text"]), (R.Highlight, t["accent"]),
                       (R.HighlightedText, "#ffffff"), (R.PlaceholderText, t["muted"]),
                       (R.Link, t["accent"])):
@@ -962,10 +917,7 @@ def apply_theme(app, mode):
     for role in (R.Text, R.ButtonText, R.WindowText):
         pal.setColor(QPalette.ColorGroup.Disabled, role, c(t["muted"]))
     app.setPalette(pal)
-    qss = STYLE
-    for k, v in t.items():
-        qss = qss.replace(f"@{k}@", v)
-    app.setStyleSheet(qss)
+    app.setStyleSheet(stylesheet(t))
 
 
 def send_to_running(paths):
@@ -1011,7 +963,7 @@ def main():
     args = [os.path.abspath(a) for a in sys.argv[1:] if not a.startswith("-")]
     if send_to_running(args):
         return
-    apply_theme(app, QSettings("MRViewer", "MRViewer").value("theme", "system"))
+    apply_theme(app, saved_theme(QSettings("MRViewer", "MRViewer")))
     w = Viewer()
     srv = start_server(w)  # noqa: F841
     w.show()

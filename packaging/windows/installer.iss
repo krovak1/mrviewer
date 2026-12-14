@@ -1,11 +1,11 @@
 ; Inno Setup skript (https://jrsoftware.org/isinfo.php) - spustit po build_windows.bat
 [Setup]
 AppName=MR Viewer
-AppVersion=1.2.0
+AppVersion=1.3.0
 DefaultDirName={autopf}\MR Viewer
 DefaultGroupName=MR Viewer
 OutputDir=..\..\dist
-OutputBaseFilename=MRViewer-1.2.0-setup
+OutputBaseFilename=MRViewer-1.3.0-setup
 SetupIconFile=icon.ico
 Compression=lzma2
 SolidCompression=yes
