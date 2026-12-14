@@ -22,3 +22,7 @@ include = ["mrviewer*"]
 
 [tool.setuptools.package-data]
 mrviewer = ["resources/*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
