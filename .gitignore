@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.idea/
+.vscode/
+*.spec.bak
+# ikony se generují: packaging/make_icons.py
+mrviewer/resources/icon.png
+packaging/windows/icon.ico
