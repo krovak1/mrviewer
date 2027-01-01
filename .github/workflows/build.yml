@@ -30,7 +30,7 @@ jobs:
         with: {python-version: "3.12"}
       - run: pip install pillow
       - run: bash packaging/deb/build_deb.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: {name: deb, path: dist/*.deb}
 
   rpm:
@@ -41,7 +41,7 @@ jobs:
       - run: dnf install -y rpm-build python3-devel python3-pillow tar gzip git
       - uses: actions/checkout@v4
       - run: bash packaging/rpm/build_rpm.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: {name: rpm, path: dist/*.rpm}
 
   exe:
@@ -60,7 +60,7 @@ jobs:
         run: |
           choco install innosetup -y --no-progress
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" packaging\windows\installer.iss
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows
           path: |
