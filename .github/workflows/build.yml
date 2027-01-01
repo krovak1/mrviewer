@@ -78,7 +78,7 @@ jobs:
       - id: ver
         run: echo "v=$(grep -m1 '^version' pyproject.toml | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
       - run: cd artifacts && sha256sum * > SHA256SUMS.txt && ls -l
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ steps.ver.outputs.v }}
           target_commitish: ${{ github.sha }}
