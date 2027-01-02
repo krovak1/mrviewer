@@ -14,7 +14,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install numpy pillow pytest
@@ -25,7 +25,7 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install pillow
@@ -39,7 +39,7 @@ jobs:
     container: fedora:latest
     steps:
       - run: dnf install -y rpm-build python3-devel python3-pillow tar gzip git
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: bash packaging/rpm/build_rpm.sh
       - uses: actions/upload-artifact@v4
         with: {name: rpm, path: dist/*.rpm}
@@ -48,7 +48,7 @@ jobs:
     needs: test
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install PyQt6 pydicom numpy nibabel pillow pylibjpeg pylibjpeg-libjpeg pylibjpeg-openjpeg pyinstaller
@@ -72,7 +72,7 @@ jobs:
     if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v4
         with: {path: artifacts, merge-multiple: true}
       - id: ver
